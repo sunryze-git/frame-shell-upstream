@@ -76,8 +76,8 @@
             ["-DFETCHCONTENT_SOURCE_DIR_MONADO" "-DGIT_TAG:" "-DGIT_DESC:" "-DGIT_COMMIT:"]))
         old.cmakeFlags
         ++ [
-          (pkgs.lib.cmakeFeature "GIT_DESC" (self.shortRev or self.dirtyShortRev))
-          (pkgs.lib.cmakeFeature "GIT_COMMIT" (self.rev or self.dirtyRev))
+          (pkgs.lib.cmakeFeature "GIT_DESC" (self.shortRev or self.dirtyShortRev or "unknown"))
+          (pkgs.lib.cmakeFeature "GIT_COMMIT" (self.rev or self.dirtyRev or "unknown"))
           (pkgs.lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_MONADO" "${host-monado}")
           (pkgs.lib.cmakeFeature "FRAME_HOST_LIBRARY" "${frame-host}/lib/libframe_host.a")
           (pkgs.lib.cmakeFeature "FRAME_ABI_INCLUDE_DIR" "${./wayvr/frame-abi/include}")
