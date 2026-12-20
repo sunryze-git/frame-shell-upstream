@@ -76,7 +76,7 @@ VR frames carry a 32-byte foveation description; both ends build the mapping tab
 - WayVR IPC: abstract socket `/tmp/wayvr_ipc.sock`, length-prefixed JSON (u32 big-endian), protocol 6.
 - Notifications: UDP `127.0.0.1:42069` (XSOverlay format) and `org.freedesktop.Notifications` (D-Bus monitor).
 - libmonado: metrics fd (length-delimited protobuf), effective client state, presentation and input capture;
-  the PC runtime adds background suppression without changing the selected client (API 1.12).
+  background suppression without changing the selected client (API 1.12).
 - Steam games: launch metadata in `/proc`.
 
 Host workers poll on their own threads; nothing on the headset's render thread waits for the PC.

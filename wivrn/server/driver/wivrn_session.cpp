@@ -49,7 +49,9 @@
 
 #include "b_body_tracker.h"
 #include "b_hand_tracker.h"
+#include "b_io_cache.h"
 #include "b_system.h"
+#include "util/u_system_helpers.h"
 #include "target_builder_helpers.h"
 #include "util/u_logging.h"
 #include "xrt/xrt_defines.h"
@@ -91,19 +93,24 @@ wivrn::wivrn_session::wivrn_session(std::unique_ptr<wivrn_connection> connection
                 .get_roles = method_pointer<&wivrn_session::get_roles>,
                 .create_body_tracker = b_body_tracker_create,
                 .create_hand_tracker = b_hand_tracker_create,
+                .create_io_cache = b_io_cache_create,
                 .feature_inc = method_pointer<&wivrn_session::feature_inc>,
                 .feature_dec = method_pointer<&wivrn_session::feature_dec>,
-                .destroy = method_pointer<&wivrn_session::destroy>,
         },
         connection(std::move(connection)),
         headset_info(this->connection->info()),
         settings(get_info().settings),
         compositor(*this),
         xrt_system(system),
+        node{
+                .break_apart = [](xrt_system_node *) {},
+                .destroy = [](xrt_system_node * node) { delete container_of(node, wivrn_session, node); },
+        },
         control(*this->connection),
         hmd(this, get_info()),
-        left_controller(XRT_DEVICE_TOUCH_CONTROLLER, 0, &hmd, this),
-        right_controller(XRT_DEVICE_TOUCH_CONTROLLER, 1, &hmd, this),
+        // Monado binds by the device's name, fixed once apps connect: the frame shell's client is always a Frame
+        left_controller(XRT_DEVICE_FRAME_CONTROLLER, 0, &hmd, this),
+        right_controller(XRT_DEVICE_FRAME_CONTROLLER, 1, &hmd, this),
         left_hand_interaction(XRT_DEVICE_EXT_HAND_INTERACTION, 0, &hmd, this),
         right_hand_interaction(XRT_DEVICE_EXT_HAND_INTERACTION, 1, &hmd, this)
 {
@@ -335,22 +342,32 @@ xrt_result_t wivrn::wivrn_session::create_session(std::unique_ptr<wivrn_connecti
 		return XRT_ERROR_DEVICE_CREATION_FAILED;
 	}
 
+	if (auto xret = xrt_system_context_node_add(&system.ctx.base, &self->node); xret != XRT_SUCCESS)
+	{
+		U_LOG_E("Failed to add the WiVRn session to the system: %s", u_str_xrt_result(xret));
+		return xret;
+	}
+	// From here on the system context owns the session, so errors release it
+
 	const auto & info = self->get_info();
 	send_to_main(info);
 
 	auto sys_info{self->compositor.sys_info()};
-	auto xret = comp_multi_create_system_compositor(&self->compositor.base, &self->app_pacers, &compositor::get_view_config, &sys_info, false, out_xsysc);
+	auto xret = comp_multi_create_system_compositor(&system.ctx.base, &self->compositor.base, &self->app_pacers, &compositor::get_view_config, &sys_info, false, out_xsysc);
 	if (xret != XRT_SUCCESS)
 	{
 		U_LOG_E("Failed to create system compositor: %s", u_str_xrt_result(xret));
+		self.release();
 		return xret;
 	}
 	self->system_compositor = *out_xsysc;
+	comp_multi_system_compositor_set_early_wake(*out_xsysc, true);
 
 	struct xrt_pose t_stage_local = XRT_POSE_IDENTITY;
 	t_stage_local.position.y = 1.6;
 
-	t_builder_create_space_overseer_legacy(
+	xret = t_builder_create_space_overseer_legacy(
+	        &system.ctx.base,
 	        &self->xrt_system.broadcast,
 	        &self->hmd,
 	        self->static_roles.eyes,
@@ -363,6 +380,12 @@ xrt_result_t wivrn::wivrn_session::create_session(std::unique_ptr<wivrn_connecti
 	        &t_stage_local,
 	        false,
 	        out_xspovrs);
+	if (xret != XRT_SUCCESS)
+	{
+		U_LOG_E("Failed to create the space overseer: %s", u_str_xrt_result(xret));
+		self.release();
+		return xret;
+	}
 	self->space_overseer = *out_xspovrs;
 
 	if (self->eye_tracker)
@@ -381,6 +404,9 @@ xrt_result_t wivrn::wivrn_session::create_session(std::unique_ptr<wivrn_connecti
 			self->eye_tracker.reset();
 		}
 	}
+
+	// OpenXR's feature support (hand tracking, eye gaze, ...) comes from these, not the devices
+	u_system_devices_supported_from_static_roles(self.get(), &self->supported);
 
 	*out_xsysd = self.release();
 	return XRT_SUCCESS;
@@ -1529,10 +1555,6 @@ xrt_result_t wivrn_session::feature_dec(xrt_device_feature_type type)
 	}
 }
 
-void wivrn_session::destroy()
-{
-	delete this;
-}
 } // namespace wivrn
 
 void wivrn::wivrn_session::operator()(from_headset::shell_input && event)

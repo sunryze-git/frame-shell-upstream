@@ -87,7 +87,7 @@ std::optional<gpu_timestamp_pool::sample> gpu_timestamp_pool::collect(uint8_t sl
 	auto [res, times] = pool.getResult<std::array<uint64_t, 2>>(slot * 2, 2, sizeof(uint64_t), vk::QueryResultFlagBits::e64 | vk::QueryResultFlagBits::eWait);
 	if (res != vk::Result::eSuccess or times[1] < times[0])
 		return std::nullopt;
-	if (vk_convert_timestamps_to_host_ns(cal, times.size(), times.data()) != VK_SUCCESS)
+	if (vk_convert_device_timestamps_to_host_ns(cal, times.size(), times.data()) != VK_SUCCESS)
 		return std::nullopt;
 	return sample{
 	        .begin_ns = static_cast<int64_t>(times[0]),

@@ -3,7 +3,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     host-monado = {
-      url = "github:konsti219/frame-monado/wivrn";
+      url = "github:konsti219/frame-monado";
       flake = false;
     };
   };

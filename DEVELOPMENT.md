@@ -127,20 +127,17 @@ these outside it: the systemd user units and a steamos-manager drop-in in `~/.lo
 and `/etc/sddm.conf.d` (sudo, only when it changes), and the default desktop session. `install.sh uninstall`
 removes those and restores the previous default session; `--purge` also removes settings, pairing and calibration.
 
-The PC server needs WiVRn's different Monado revision. That committed source is on `frame-monado`'s `wivrn`
-branch, pinned in this repository's `flake.lock`. No runtime integration patches are applied during our builds.
-To work on that dependency locally:
+The PC server builds against the same frame-monado `main`, pinned in this repository's `flake.lock`
+(`host-monado`); the WiVRn subtree's own Monado pin and patches aren't used. WiVRn's Monado patches are commits
+there, and its controller maps other profiles to the Frame's through Monado's rebindings. To build the server
+against a local frame-monado:
 
 ```sh
-# In the frame-monado repository:
-git worktree add ../frame-monado-host wivrn
-
-# In frame-shell:
-FRAME_HOST_MONADO=../frame-monado-host just build-host
+FRAME_HOST_MONADO=../frame-monado just build-host
 ```
 
-Once the host runtime change is committed and pushed, update the pinned dependency with
-`nix flake update host-monado`, rebuild, and commit the lock file.
+After pushing a frame-monado change, update the pin with `nix flake update host-monado`, rebuild, and commit the
+lock file.
 
 ## Upstream and checks
 

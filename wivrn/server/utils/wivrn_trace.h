@@ -24,7 +24,7 @@
 
 // Monado's vk_bundle (C struct from util/vk/vk_helpers.h); used as the
 // calibration source for converting GPU timestamp-query ticks to host
-// monotonic ns via vk_convert_timestamps_to_host_ns.
+// monotonic ns via vk_convert_device_timestamps_to_host_ns.
 struct vk_bundle;
 
 namespace wivrn::trace

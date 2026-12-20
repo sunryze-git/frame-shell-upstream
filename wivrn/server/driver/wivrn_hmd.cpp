@@ -28,6 +28,7 @@
 #include "util/u_device.h"
 #include "util/u_device_id.h"
 #include "util/u_logging.h"
+#include "util/u_tracking_origin.h"
 #include "utils/method.h"
 
 #include <cstdint>
@@ -105,6 +106,7 @@ wivrn_hmd::wivrn_hmd(wivrn::wivrn_session * cnx,
 		inputs_array.emplace_back(true, presence.get_unsafe().change_time, XRT_INPUT_GENERIC_HEAD_DETECT);
 
 	input_count = inputs_array.size();
+	u_tracking_origin_init(&tracking_origin, XRT_TRACKING_TYPE_OTHER, "WiVRn origin");
 	inputs = inputs_array.data();
 
 	// Setup info.

@@ -30,7 +30,7 @@ struct vk_bundle;
 
 // A begin/end GPU timestamp pair per slot, used to measure GPU-side encode and
 // copy durations for tracing. Conversion to host monotonic ns goes through
-// monado's vk_convert_timestamps_to_host_ns (via wivrn::trace::calibration_source)
+// monado's vk_convert_device_timestamps_to_host_ns (via wivrn::trace::calibration_source)
 // so the calibration cache is shared with any future monado-side perfetto
 // producer. If runtime tracing is off, the calibration source is missing, or
 // the queue family doesn't support timestamps, the pool stays disabled and

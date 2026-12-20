@@ -1,5 +1,5 @@
 # The frame shell's PC host as a Flatpak, from WiVRn's manifest (wivrn/flatpak): the server with the host services,
-# frame-monado's wivrn branch, our xrizer fork and the GPU time layer. Filled in by flatpak/gen-manifest.py.
+# frame-monado, our xrizer fork and the GPU time layer. Filled in by flatpak/gen-manifest.py.
 id: io.github.konsti219.FrameShell
 runtime: org.kde.Platform
 runtime-version: '6.11'

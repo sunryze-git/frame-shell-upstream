@@ -27,6 +27,7 @@
 
 #include "util/u_device_id.h"
 #include "util/u_logging.h"
+#include "util/u_tracking_origin.h"
 #include "utils/method.h"
 
 #include <cstdint>
@@ -52,10 +53,6 @@ wivrn_eye_tracker::wivrn_eye_tracker(wivrn_session & cnx) :
                 .get_tracked_pose = method_pointer<&wivrn_eye_tracker::get_tracked_pose>,
                 .destroy = [](xrt_device *) {},
         },
-        origin{
-                .type = XRT_TRACKING_TYPE_ATTACHABLE,
-                .initial_offset = XRT_POSE_IDENTITY,
-        },
         gaze_input{
                 .active = true,
                 .name = XRT_INPUT_GENERIC_EYE_GAZE_POSE,
@@ -63,6 +60,7 @@ wivrn_eye_tracker::wivrn_eye_tracker(wivrn_session & cnx) :
         gaze(device_id::EYE_GAZE),
         cnx(cnx)
 {
+	u_tracking_origin_init(&origin, XRT_TRACKING_TYPE_ATTACHABLE, "WiVRn eye tracker origin");
 }
 
 xrt_result_t wivrn_eye_tracker::update_inputs()

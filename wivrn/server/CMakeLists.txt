@@ -31,6 +31,8 @@ set(XRT_BUILD_DRIVER_XREAL_AIR          OFF)
 set(XRT_BUILD_SAMPLES                   OFF)
 
 set(XRT_FEATURE_COMPOSITOR_NULL                   OFF)
+# The headset compositor's foveated projection layers; WiVRn's compositor doesn't read them
+set(XRT_FEATURE_OPENXR_LAYER_FRAME_FOVEATION      OFF)
 set(XRT_FEATURE_DEBUG_GUI                         ${WIVRN_FEATURE_DEBUG_GUI})
 set(XRT_FEATURE_SERVICE                           ON)
 set(XRT_FEATURE_SERVICE_SYSTEMD                   OFF)
@@ -152,7 +154,7 @@ if (WIVRN_BUILD_SERVER)
 	target_include_directories(wivrn-server SYSTEM PRIVATE ${monado_SOURCE_DIR}/src/xrt/compositor/)
 	target_include_directories(wivrn-server PRIVATE .)
 
-	target_link_libraries(wivrn-server PRIVATE CLI11::CLI11 xrt-external-renderdoc)
+	target_link_libraries(wivrn-server PRIVATE CLI11::CLI11 xrt-external-renderdoc target_ipc_defaults)
 
 	if (WIVRN_FEATURE_STEAMVR_LIGHTHOUSE)
 		target_include_directories(wivrn-server SYSTEM PRIVATE ${monado_SOURCE_DIR}/src/xrt/drivers/steamvr_lh/)

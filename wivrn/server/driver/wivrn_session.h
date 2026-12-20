@@ -43,6 +43,7 @@
 #include "wivrn_uinput.h"
 #include "xrt/xrt_results.h"
 #include "xrt/xrt_system.h"
+#include "xrt/xrt_system_context.h"
 #include <map>
 #include <memory>
 #include <mutex>
@@ -76,6 +77,8 @@ class wivrn_session : public xrt_system_devices
 	pacing_app_factory app_pacers;
 
 	b_system & xrt_system;
+	// Owned by the system context, which destroys the session after the compositor
+	xrt_system_node node;
 	ipc_server * mnd_ipc_server;
 	xrt_space_overseer * space_overseer;
 	xrt_system_compositor * system_compositor;
@@ -273,7 +276,6 @@ private:
 	xrt_result_t get_roles(xrt_system_roles * out_roles);
 	xrt_result_t feature_inc(xrt_device_feature_type type);
 	xrt_result_t feature_dec(xrt_device_feature_type type);
-	void destroy();
 };
 
 } // namespace wivrn
