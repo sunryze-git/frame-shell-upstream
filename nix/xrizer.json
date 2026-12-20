@@ -1,16 +1,8 @@
 {
-  "version": "0.6-unstable-2026-10-14",
-  "owner": "Supreeeme",
+  "version": "0.6-unstable-2026-12-20",
+  "owner": "konsti219",
   "repo": "xrizer",
-  "rev": "63fc7eb3f80bba2277b48c023d2af569cc6e6453",
-  "hash": "sha256-/UiAJhKrMN2gYD3aVeORtI196xzjs61cK/FLyHPizZw=",
-  "cargoHash": "sha256-GGBrwWFCgL4vuWVzk20gKQunefUBJbrxOheB3PirNEk=",
-  "patches": [
-    "xrizer-frame-profile.patch",
-    "xrizer-hand-tracking-data-source.patch",
-    "xrizer-controller-wrist.patch",
-    "xrizer-finger-curl.patch",
-    "xrizer-both-hand-binds.patch",
-    "xrizer-linked-openxr.patch"
-  ]
+  "rev": "5a6e23e52f3bb134586280cc6edaa534472c5fa5",
+  "hash": "sha256-rcVOJVy0i0aQ7LxvuAUSvbhLKR9OmxMK+krgdeDvslc=",
+  "cargoHash": "sha256-GGBrwWFCgL4vuWVzk20gKQunefUBJbrxOheB3PirNEk="
 }

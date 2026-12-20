@@ -13,7 +13,7 @@ Features:
 - several PCs at once: one presents VR, the others' overlays on top, audio from all of them
 - passthrough, floor setup and eye calibration
 - eye gaze and expressions to VRChat over OSC, with [Babble Frame Runtime](https://github.com/Project-Babble/Babble-Frame-Runtime)'s eye model
-- OpenVR games, streamed and native, through [xrizer](https://github.com/Supreeeme/xrizer) with Frame patches
+- OpenVR games, streamed and native, through [xrizer](https://github.com/Supreeeme/xrizer) ([our fork](https://github.com/konsti219/xrizer) with Frame support)
 - battery warnings and a performance mode for streaming
 
 ## Install

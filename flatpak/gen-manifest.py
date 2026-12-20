@@ -28,21 +28,16 @@ def cargo_sources(lock: Path, name: str):
 
 
 xrizer = json.loads((root / "nix/xrizer.json").read_text())
-# The patched source, so the cargo sources follow the patched Cargo.lock
 xrizer_source = Path(subprocess.check_output([sys.executable, str(root / "scripts/fetch-xrizer.py")], text=True).strip())
 cargo_sources(xrizer_source / "Cargo.lock", "xrizer-cargo-sources.json")
 cargo_sources(root / "desktop/Cargo.lock", "frame-host-cargo-sources.json")
 
 monado = json.loads((root / "flake.lock").read_text())["nodes"]["host-monado"]["locked"]["rev"]
 cmake = CMakeFile(str(root / "wivrn/CMakeLists.txt"))
-patches = "".join(
-    f"      - type: patch\n        path: {root / 'nix' / name}\n        use-git: true\n        options: [--unidiff-zero]\n"
-    for name in xrizer["patches"]
-)
 
 manifest = (root / "flatpak/io.github.konsti219.FrameShell.yml.in").read_text()
 for key, value in {
-    "XRIZER_PATCHES\n": patches,
+    "XRIZER_URL": f"https://github.com/{xrizer['owner']}/{xrizer['repo']}.git",
     "XRIZER_COMMIT": xrizer["rev"],
     "XRIZER_VERSION_STRING": f"{xrizer['version']}-frame-shell",
     "FRAMESHELL_URL": url,

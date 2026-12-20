@@ -44,17 +44,16 @@
       doCheck = false;
     };
     xrizerSource = builtins.fromJSON (builtins.readFile ./nix/xrizer.json);
-    # OpenVR games on WiVRn, with the Frame's controllers
+    # OpenVR games on WiVRn: our xrizer fork, with the Frame's controllers
     xrizer = pkgs.xrizer.overrideAttrs (finalAttrs: old: {
       version = xrizerSource.version;
       src = pkgs.fetchFromGitHub {
         inherit (xrizerSource) owner repo rev hash;
       };
       cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
-        inherit (finalAttrs) src patches;
+        inherit (finalAttrs) src;
         hash = xrizerSource.cargoHash;
       };
-      patches = (old.patches or []) ++ map (name: ./nix + "/${name}") xrizerSource.patches;
       postPatch = ''
         substituteInPlace src/graphics_backends/gl.rs \
           --replace-fail 'libGLX.so.0' '${pkgs.lib.getLib pkgs.libglvnd}/lib/libGLX.so.0'

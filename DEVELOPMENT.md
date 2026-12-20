@@ -37,11 +37,10 @@ Nix supplies host dependencies; Podman supplies the ARM cross-compilation SDK. N
 All sources and compilation stay on the PC. `FRAME_HEADSET` overrides the default SSH target `steamos@frame.local`.
 For everyday installation, NixOS PCs import the flake's `nixosModules.host` and set
 `services.frame-shell.enable`: the server with its host services as a user service (`frame-shell.service`), its
-port, mDNS publishing and uinput (`inputUsers`). VR extras stay outside: `settings.openvr-compat-path` with the
-flake's `xrizer` (the Frame's controller patches), `steamPackage` to start Steam games.
+port, mDNS publishing and uinput (`inputUsers`). OpenVR games use the flake's `xrizer` and Steam games start with
+`programs.steam`'s package by default.
 `wayvrctl` is the PC-side WayVR IPC client from this tree; the installer also links it into `~/.local/bin` on the headset, where
-`wayvrctl apps` lists what runs on the headset and on each PC (the keyboard's top row). Patches for upstream packages
-are in `nix/`.
+`wayvrctl apps` lists what runs on the headset and on each PC (the keyboard's top row).
 
 The headset's "Desktop" app (WayVR's launcher) is SteamOS's nested Plasma (`steamos-nested-desktop`, as in
 SteamVR) in a WayVR window. It is registered in memory by the shell and uses WayVR's normal app launch path.
@@ -53,8 +52,9 @@ as a desktop client instead of forcing gamepad mode or a Wayland backend it does
 Windows OpenXR games under x86-64 Proton/FEX use frame-monado's x86-64 client and the native ARM64 service.
 Build/deploy the current frame-monado first: its shared `openxr_frame.json` selects the matching architecture.
 The shell launcher also exposes Monado's IPC socket inside Steam's game containers.
-Its `VR_OVERRIDE` selects a bundled xrizer for OpenVR and Proton's VR initialization, using the same
-revision and Frame controller patches as the PC package (`nix/xrizer.json`). Both ARM64 and x86-64
+Its `VR_OVERRIDE` selects a bundled xrizer for OpenVR and Proton's VR initialization, the same revision of our
+fork ([konsti219/xrizer](https://github.com/konsti219/xrizer), branch `frame-shell`) as the PC package
+(`nix/xrizer.json`). It also exposes `/opt/steamvr` to Steam's containers, for xrizer's controller models. Both ARM64 and x86-64
 clients are built by `just build-headset` and installed by `just deploy`; SteamVR's global runtime remains unchanged.
 The dashboard's "Battery / performance" menu shows the battery as SteamVR reads it (Valve's charger service in
 `/run/deckardcharger`), the power draw from the board's power monitors, and switches between two performance modes,
